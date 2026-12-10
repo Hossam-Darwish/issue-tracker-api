@@ -304,6 +304,7 @@ app.delete("/issues/:id", authenticate, requireRole("manager"), async (req, res,
 
 
 app.post("/auth/register", async (req, res, next) => {
+    
   try {
     const { name, email, password } = req.body || {};
     if (typeof name !== "string" || !name.trim()) {
