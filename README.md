@@ -1,0 +1,66 @@
+# Issue Tracker API
+
+A REST API for managing projects and issues, built with Node.js, Express and PostgreSQL.
+Includes JWT authentication, role-based permissions and automated tests.
+
+## Features
+
+- Register and login with bcrypt password hashing and JWT
+- Issues CRUD with filtering (`status`, `priority`) and pagination, written in SQL
+- Authorization: only the creator or a manager can edit an issue; only managers can delete
+- Parameterized queries (protection against SQL injection)
+- Central error-handling middleware
+- Tests with Jest and Supertest
+
+## Tech stack
+
+Node.js, Express, PostgreSQL (`pg`), bcrypt, jsonwebtoken, Jest, Supertest
+
+## Getting started
+
+Requirements: Node.js 20+ and PostgreSQL.
+
+```bash
+git clone https://github.com/Hossam-Darwish/issue-tracker-api.git
+cd issue-tracker-api
+npm install
+cp .env.example .env        # on Windows: copy .env.example .env
+```
+
+Create the database and tables:
+
+```bash
+createdb issue_tracker
+psql -d issue_tracker -f schema.sql
+```
+
+Edit `.env` with your database URL and a long random `JWT_SECRET`, then:
+
+```bash
+npm run dev     # start with auto-restart
+npm test        # run the tests
+```
+
+## API endpoints
+
+| Method | Path             | Auth             | Description                                               |
+| ------ | ---------------- | ---------------- | --------------------------------------------------------- |
+| POST   | `/auth/register` | no               | Create an account                                         |
+| POST   | `/auth/login`    | no               | Returns a JWT                                             |
+| GET    | `/issues`        | no               | List issues. Query: `status`, `priority`, `page`, `limit` |
+| GET    | `/issues/:id`    | no               | Get one issue                                             |
+| POST   | `/issues`        | yes              | Create an issue                                           |
+| PUT    | `/issues/:id`    | owner or manager | Update an issue                                           |
+| DELETE | `/issues/:id`    | manager          | Delete an issue                                           |
+
+Protected routes need the header `Authorization: Bearer <token>`.
+
+## Design decisions
+
+- Filtering and pagination happen in SQL, so only the needed rows leave the database.
+- The owner check reads `created_by` from the database, never from the request body.
+- `PUT` is a partial update (strictly PATCH behavior). It cannot set `assigned_to` back to null.
+
+## Possible improvements
+
+Docker setup, TypeScript, split into routes/controllers, a separate test database, comments endpoints.
