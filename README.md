@@ -27,19 +27,47 @@ npm install
 cp .env.example .env        # on Windows: copy .env.example .env
 ```
 
-Create the database and tables:
+## Database setup
+
+Create a PostgreSQL database named `issue_tracker` and run `schema.sql` in it.
+
+- **With pgAdmin:** Create the database, open its Query Tool, paste the contents of `schema.sql`, and execute the script.
+- **With the command line:**
 
 ```bash
 createdb issue_tracker
 psql -d issue_tracker -f schema.sql
 ```
 
-Edit `.env` with your database URL and a long random `JWT_SECRET`, then:
+## Environment variables
+
+Edit `.env` with your database URL and a long random `JWT_SECRET`.
+
+## Run the application
 
 ```bash
 npm run dev     # start with auto-restart
 npm test        # run the tests
 ```
+
+The test suite requires the database created in the setup steps above.
+
+## Trying it out
+
+There are currently no project endpoints, so create a project directly in the database first.
+
+Run these SQL statements:
+
+```sql
+INSERT INTO users (name, email, role)
+VALUES ('Admin', 'admin@example.com', 'manager');
+
+INSERT INTO projects (name, owner_id)
+VALUES ('Demo Project', 1);
+```
+
+Then register a user, log in, and send `POST /issues` with `"project_id": 1`.
+New users get the role `developer`. To test manager permissions, change a role in the database and log in again.
 
 ## API endpoints
 
