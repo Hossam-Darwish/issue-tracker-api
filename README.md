@@ -15,11 +15,12 @@ Includes JWT authentication, role-based permissions and automated tests.
 
 ## Tech stack
 
-Node.js, Express, PostgreSQL (`pg`), bcrypt, jsonwebtoken, Jest, Supertest, React (Vite)
+Node.js, Express, PostgreSQL (`pg`), bcrypt, jsonwebtoken, Jest, Supertest, React (Vite).
 
 ## Getting started
 
-Requirements: Node.js 20+ and PostgreSQL.
+- Requirements: Node.js 20+ and PostgreSQL.
+- The API will not start without `.env`. After copying it, set `JWT_SECRET` to any long random string.
 
 ```bash
 git clone https://github.com/Hossam-Darwish/issue-tracker-api.git
@@ -67,20 +68,38 @@ It runs on http://localhost:5173 and expects the API on http://localhost:3000. T
 
 ## Trying it out
 
-There are currently no project endpoints, so create a project directly in the database first.
+There are no project endpoints yet, so a project has to be created directly in the database. The API and the database must be running first.
 
-Run these SQL statements:
+**1. Register a user**
 
-```sql
-INSERT INTO users (name, email, role)
-VALUES ('Admin', 'admin@example.com', 'manager');
+Send `POST http://localhost:3000/auth/register` (for example with Postman):
 
-INSERT INTO projects (name, owner_id)
-VALUES ('Demo Project', 1);
+```json
+{ "name": "Test", "email": "test@example.com", "password": "testtest123" }
 ```
 
-Then register a user, log in, and send `POST /issues` with `"project_id": 1`.
-New users get the role `developer`. To test manager permissions, change a role in the database and log in again.
+New users get the role `developer`.
+
+**2. Create a project**
+
+Run this in the database. Use the id of the user you just registered (in a fresh database it is `1`; check with `SELECT id FROM users;`):
+
+```sql
+INSERT INTO projects (name, owner_id) VALUES ('Demo Project', 1);
+```
+
+**3. Log in and create an issue**
+
+Open the frontend at http://localhost:5173, log in with the user from step 1, and create an issue with project id `1`.
+Alternatively, send `POST /auth/login` to get a token, then `POST /issues` with the header `Authorization: Bearer <token>` and `"project_id": 1`.
+
+**4. Try the manager role (optional)**
+
+Only managers can delete issues. To test it, change the role in the database, then log in again to get a new token (the role is stored inside the token):
+
+```sql
+UPDATE users SET role = 'manager' WHERE email = 'test@example.com';
+```
 
 ## API endpoints
 
