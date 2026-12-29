@@ -11,10 +11,11 @@ Includes JWT authentication, role-based permissions and automated tests.
 - Parameterized queries (protection against SQL injection)
 - Central error-handling middleware
 - Tests with Jest and Supertest
+- Small React frontend: issues list with filters and pagination, login, create issue
 
 ## Tech stack
 
-Node.js, Express, PostgreSQL (`pg`), bcrypt, jsonwebtoken, Jest, Supertest
+Node.js, Express, PostgreSQL (`pg`), bcrypt, jsonwebtoken, Jest, Supertest, React (Vite)
 
 ## Getting started
 
@@ -52,6 +53,18 @@ npm test        # run the tests
 
 The test suite requires the database created in the setup steps above.
 
+## Frontend
+
+A small React app (Vite) in the `frontend` folder.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+It runs on http://localhost:5173 and expects the API on http://localhost:3000. The API allows this origin with the `cors` middleware.
+
 ## Trying it out
 
 There are currently no project endpoints, so create a project directly in the database first.
@@ -88,7 +101,9 @@ Protected routes need the header `Authorization: Bearer <token>`.
 - Filtering and pagination happen in SQL, so only the needed rows leave the database.
 - The owner check reads `created_by` from the database, never from the request body.
 - `PUT` is a partial update (strictly PATCH behavior). It cannot set `assigned_to` back to null.
+- The JWT is stored in localStorage for simplicity. An httpOnly cookie is safer against XSS, but needs CSRF protection.
 
 ## Possible improvements
 
-Docker setup, TypeScript, split into routes/controllers, a separate test database, comments endpoints.
+- Docker setup, TypeScript, split into routes/controllers, a separate test database, comments endpoints.
+- frontend: edit and delete, routing, tests.
